@@ -47,6 +47,10 @@
   .dc:disabled{opacity:.3}
   .dc.sel{opacity:1;outline:4px solid #F5B800}
   .dc.open{background:#fff;color:var(--b);border:2px solid var(--b);font-size:22px}
+  ruby{ruby-position:over}
+  rt{font-size:.5em;color:var(--mut);font-weight:400;letter-spacing:0;text-transform:none}
+  .py .zh,.py h1{line-height:2.1}
+  .prepbar rt,.rec rt{color:#fff;opacity:.85}
 </style>
 </head>
 <body>
@@ -73,6 +77,51 @@ function makeRunner(ok, fail) {
 var google = { script: { get run() { return makeRunner(null, null); } } };
 </script>
 <script>
+/* ============ พินอิน (แสดงเมื่อ startExam ส่ง pinyin = true) ============ */
+var PY = {"他":["tā"],"嘟":["dū"],"题":["tí"],"第":["dì"],"谢谢":["xiè","xie"],"准备":["zhǔn","bèi"],"部分":["bù","fen"],"听到":["tīng","dào"],"开始":["kāi","shǐ"],"原始":["yuán","shǐ"],"前测":["qián","cè"],"匿名":["nì","míng"],"你好":["nǐ","hǎo"],"后测":["hòu","cè"],"声以后":["shēng","yǐ","hòu"],"评分用":["píng","fēn","yòng"],"为什么":["wèi","shén","me"],"请开始":["qǐng","kāi","shǐ"],"抽到了":["chōu","dào","le"],"请说说":["qǐng","shuō","shuō"],"在哪儿":["zài","nǎr",""],"请重复":["qǐng","chóng","fù"],"口语测试":["kǒu","yǔ","cè","shì"],"和谁一起":["hé","shéi","yì","qǐ"],"回答问题":["huí","dá","wèn","tí"],"请看图片":["qǐng","kàn","tú","piàn"],"准备时间":["zhǔn","bèi","shí","jiān"],"第三部分":["dì","sān","bù","fen"],"第二部分":["dì","èr","bù","fen"],"也可以编":["yě","kě","yǐ","biān"],"越说越顺":["yuè","shuō","yuè","shùn"],"听后重复":["tīng","hòu","chóng","fù"],"一二三四":["yī","èr","sān","sì"],"什么时候":["shén","me","shí","hou"],"看图说话":["kàn","tú","shuō","huà"],"做了什么":["zuò","le","shén","me"],"抽题叙述":["chōu","tí","xù","shù"],"请看问题":["qǐng","kàn","wèn","tí"],"测试结束":["cè","shì","jié","shù"],"第一部分":["dì","yī","bù","fen"],"正在录音":["zhèng","zài","lù","yīn"],"第四部分":["dì","sì","bù","fen"],"只能选一次":["zhǐ","néng","xuǎn","yí","cì"],"可以讲真事":["kě","yǐ","jiǎng","zhēn","shì"],"我准备好了":["wǒ","zhǔn","bèi","hǎo","le"],"请马上重复":["qǐng","mǎ","shàng","chóng","fù"],"那儿怎么样":["nàr","","zěn","me","yàng"],"图片里有谁":["tú","piàn","lǐ","yǒu","shéi"],"至少两件事":["zhì","shǎo","liǎng","jiàn","shì"],"你觉得怎么样":["nǐ","jué","de","zěn","me","yàng"],"昨天天气很冷":["zuó","tiān","tiān","qì","hěn","lěng"],"请选一张卡片":["qǐng","xuǎn","yì","zhāng","kǎ","piàn"],"今天天气不错":["jīn","tiān","tiān","qì","bú","cuò"],"汉语口语测试":["hàn","yǔ","kǒu","yǔ","cè","shì"],"按先后顺序说":["àn","xiān","hòu","shùn","xù","shuō"],"请看图说一说":["qǐng","kàn","tú","shuō","yi","shuō"],"他们在做什么":["tā","men","zài","zuò","shén","me"],"你有三十秒准备":["nǐ","yǒu","sān","shí","miǎo","zhǔn","bèi"],"他们觉得怎么样":["tā","men","jué","de","zěn","me","yàng"],"然后说一分半钟":["rán","hòu","shuō","yì","fēn","bàn","zhōng"],"她是什么样的人":["tā","shì","shén","me","yàng","de","rén"],"你为什么喜欢那儿":["nǐ","wèi","shén","me","xǐ","huan","nàr",""],"你常在那儿做什么":["nǐ","cháng","zài","nàr","","zuò","shén","me"],"每个句子只说一遍":["měi","gè","jù","zi","zhǐ","shuō","yí","biàn"],"电影晚上八点开始":["diàn","yǐng","wǎn","shang","bā","diǎn","kāi","shǐ"],"你会听到三个句子":["nǐ","huì","tīng","dào","sān","gè","jù","zi"],"现在是下午三点十分":["xiàn","zài","shì","xià","wǔ","sān","diǎn","shí","fēn"],"你觉得发生了什么事":["nǐ","jué","de","fā","shēng","le","shén","me","shì"],"你们常常一起做什么":["nǐ","men","cháng","cháng","yì","qǐ","zuò","shén","me"],"她对附近的环境很满意":["tā","duì","fù","jìn","de","huán","jìng","hěn","mǎn","yì"],"你为什么喜欢这个朋友":["nǐ","wèi","shén","me","xǐ","huan","zhè","ge","péng","you"],"你最好的一个朋友是谁":["nǐ","zuì","hǎo","de","yí","gè","péng","you","shì","shéi"],"这个问题必须马上解决":["zhè","ge","wèn","tí","bì","xū","mǎ","shàng","jiě","jué"],"你最喜欢的一个地方是哪儿":["nǐ","zuì","xǐ","huan","de","yí","gè","dì","fang","shì","nǎr",""],"讲一讲你第一天上高中的情况":["jiǎng","yi","jiǎng","nǐ","dì","yī","tiān","shàng","gāo","zhōng","de","qíng","kuàng"],"讲一讲你上个周末是怎么过的":["jiǎng","yi","jiǎng","nǐ","shàng","gè","zhōu","mò","shì","zěn","me","guò","de"],"讲一讲你最近一次去商店买东西":["jiǎng","yi","jiǎng","nǐ","zuì","jìn","yí","cì","qù","shāng","diàn","mǎi","dōng","xi"],"讲一讲你最近一次在网上买东西":["jiǎng","yi","jiǎng","nǐ","zuì","jìn","yí","cì","zài","wǎng","shang","mǎi","dōng","xi"],"讲一讲你上一个假期是怎么过的":["jiǎng","yi","jiǎng","nǐ","shàng","yí","gè","jià","qī","shì","zěn","me","guò","de"],"讲一讲你最近一次和朋友一起吃饭":["jiǎng","yi","jiǎng","nǐ","zuì","jìn","yí","cì","hé","péng","you","yì","qǐ","chī","fàn"],"然后按卡片上的五个要点讲一件事":["rán","hòu","àn","kǎ","piàn","shàng","de","wǔ","gè","yào","diǎn","jiǎng","yí","jiàn","shì"],"讲一讲你最近一次上课或考试的情况":["jiǎng","yi","jiǎng","nǐ","zuì","jìn","yí","cì","shàng","kè","huò","kǎo","shì","de","qíng","kuàng"],"讲一讲你最近一次和朋友一起看电影或逛街":["jiǎng","yi","jiǎng","nǐ","zuì","jìn","yí","cì","hé","péng","you","yì","qǐ","kàn","diàn","yǐng","huò","guàng","jiē"],"然后说五十秒":["rán","hòu","shuō","wǔ","shí","miǎo"]};
+var PYC = {"回":"huí","用":"yòng","事":"shì","课":"kè","一":"yī","遍":"biàn","话":"huà","序":"xù","钟":"zhōng","末":"mò","起":"qǐ","好":"hǎo","人":"rén","了":"le","分":"fēn","匿":"nì","假":"jiǎ","会":"huì","或":"huò","述":"shù","方":"fāng","的":"de","卡":"kǎ","你":"nǐ","语":"yǔ","讲":"jiǎng","开":"kāi","对":"duì","部":"bù","须":"xū","和":"hé","试":"shì","两":"liǎng","束":"shù","测":"cè","始":"shǐ","午":"wǔ","至":"zhì","怎":"zěn","下":"xià","电":"diàn","抽":"chōu","友":"yǒu","她":"tā","店":"diàn","看":"kàn","候":"hòu","顺":"shùn","题":"tí","真":"zhēn","说":"shuō","天":"tiān","正":"zhèng","做":"zuò","然":"rán","为":"wèi","环":"huán","谢":"xiè","十":"shí","解":"jiě","现":"xiàn","次":"cì","间":"jiān","是":"shì","件":"jiàn","街":"jiē","越":"yuè","第":"dì","冷":"lěng","音":"yīn","请":"qǐng","先":"xiān","嘟":"dū","后":"hòu","马":"mǎ","欢":"huān","前":"qián","复":"fù","样":"yàng","买":"mǎi","半":"bàn","结":"jié","原":"yuán","问":"wèn","错":"cuò","决":"jué","高":"gāo","点":"diǎn","饭":"fàn","每":"měi","去":"qù","可":"kě","近":"jìn","上":"shàng","过":"guò","少":"shǎo","选":"xuǎn","喜":"xǐ","影":"yǐng","汉":"hàn","时":"shí","今":"jīn","昨":"zuó","附":"fù","有":"yǒu","很":"hěn","谁":"shéi","听":"tīng","个":"gè","口":"kǒu","张":"zhāng","周":"zhōu","什":"shén","考":"kǎo","最":"zuì","句":"jù","能":"néng","情":"qíng","五":"wǔ","意":"yì","境":"jìng","么":"me","秒":"miǎo","只":"zhǐ","况":"kuàng","片":"piàn","按":"àn","名":"míng","里":"lǐ","商":"shāng","录":"lù","他":"tā","要":"yào","评":"píng","重":"zhòng","三":"sān","常":"cháng","儿":"ér","在":"zài","吃":"chī","这":"zhè","地":"dì","网":"wǎng","得":"dé","晚":"wǎn","觉":"jué","到":"dào","朋":"péng","声":"shēng","西":"xī","生":"shēng","必":"bì","们":"men","八":"bā","子":"zi","叙":"xù","准":"zhǔn","备":"bèi","东":"dōng","图":"tú","二":"èr","发":"fā","编":"biān","中":"zhōng","那":"nà","期":"qī","不":"bù","我":"wǒ","满":"mǎn","以":"yǐ","气":"qì","也":"yě","答":"dá","哪":"nǎ","逛":"guàng","四":"sì"};
+var PINYIN = false, pyObs = null;
+function rubyFor(run) {
+  var syl = PY[run] || run.split('').map(function (c) { return PYC[c] || ''; });
+  var h = '';
+  for (var i = 0; i < run.length; i++) {
+    if (syl[i] === '' && i > 0) { continue; }
+    var chars = run[i], p = syl[i] || '';
+    if (syl[i + 1] === '' && run[i + 1] === '儿') { chars += '儿'; }
+    h += p ? '<ruby>' + chars + '<rt>' + p + '</rt></ruby>' : chars;
+  }
+  return h;
+}
+function annotate(root) {
+  if (!PINYIN) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
+  while ((n = w.nextNode())) {
+    var p = n.parentNode;
+    if (!p || /^(RT|RUBY|SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue;
+    if (/[\u4e00-\u9fff]/.test(n.nodeValue)) list.push(n);
+  }
+  list.forEach(function (t) {
+    var span = document.createElement('span');
+    span.innerHTML = t.nodeValue.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/[\u4e00-\u9fff]+/g, rubyFor);
+    t.parentNode.replaceChild(span, t);
+  });
+}
+function setPinyin(on) {
+  PINYIN = on;
+  document.body.classList.toggle('py', on);
+  if (!on) return;
+  annotate(document.body);
+  if (!pyObs) {
+    var queued = false;
+    pyObs = new MutationObserver(function () {
+      if (queued) return; queued = true;
+      Promise.resolve().then(function () { queued = false; pyObs.disconnect(); annotate(document.body); pyObs.observe(document.body, { childList: true, subtree: true, characterData: true }); });
+    });
+    pyObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+}
+</script>
+<script>
 /* ============ สถานะ ============ */
 var EX = null, stream = null, actx = null, mime = '', wakeLock = null;
 var inExam = false, leaves = 0, aborter = null, curRec = null, cutParts = [], ended = false;
@@ -91,7 +140,7 @@ function screenLogin() {
     var b = this; b.disabled = true; b.textContent = 'กำลังโหลด…';
     google.script.run.withSuccessHandler(function (r) {
       if (!r.ok) { b.disabled = false; b.textContent = 'เข้าสอบ'; document.getElementById('err').textContent = r.msg; return; }
-      EX = r; screenCheck();
+      EX = r; setPinyin(!!r.pinyin); screenCheck();
     }).withFailureHandler(function () {
       b.disabled = false; b.textContent = 'เข้าสอบ'; document.getElementById('err').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
     }).startExam(document.getElementById('code').value, document.getElementById('key').value);
@@ -108,10 +157,10 @@ function screenCheck() {
     '<div class="card"><b>2. ทดสอบไมค์</b><div class="th">กดแล้วพูดว่า 「我准备好了」 เครื่องจะอัด 3 วินาทีแล้วเล่าให้ฟัง</div>' +
     '<div class="meter"><b id="lv"></b></div><button class="sec" id="tMic">🎙️ ทดสอบไมค์</button><div id="micok"></div></div>' +
     '<div class="card"><b>3. กติกา</b><ul class="rules">' +
-    '<li>ข้อสอบมี 4 ส่วน ประมาณ 8 นาที เครื่องจับเวลาและอัดเสียงให้เอง ไม่ต้องกดอะไร</li>' +
+    '<li>ข้อสอบมี 4 ส่วน ประมาณ 6 นาที เครื่องจับเวลาและอัดเสียงให้เอง ไม่ต้องกดอะไร</li>' +
     '<li>เปิดโหมด <b>ห้ามรบกวน</b> และเพิ่มเสียงหูฟังให้พอดี</li>' +
     '<li><b>ห้ามออกจากหน้านี้</b> ถ้าออกระหว่างส่วนไหน ส่วนนั้นจะหยุดทันทีและทำใหม่ไม่ได้ · ออกเกิน ' + EX.maxLeaves + ' ครั้ง การสอบจะปิด</li>' +
-    '<li>ไม่ต้องพูดชื่อตัวเอง · ห้ามดูโน้ตหรือถามเพื่อน</li>' +
+    '<li>ไม่ต้องพูดชื่อตัวเอง · ห้ามถามเพื่อน · ตอนเตรียมจดโน้ตลงกระดาษได้ (เตรียมกระดาษกับปากกาไว้)</li>' +
     '<li>ถือมือถือห่างปากประมาณ 1 คืบ</li></ul>' +
     '<button id="start" disabled>เริ่มสอบ · 开始</button><div class="th" id="hint">ทดสอบไมค์ให้ผ่านก่อน จึงจะเริ่มได้</div></div>';
   document.getElementById('tEar').onclick = function () {
@@ -341,7 +390,7 @@ function instr(p, zh, th, textZh, textTh) {
   return countdown(EX.timing.instr, document.getElementById('cd'));
 }
 async function prepSpeak(p, zh, th, bodyHtml) {
-  app.innerHTML = head(p, zh, th) + bodyHtml + '<div class="phase" id="ph">准备 · เตรียม (ห้ามเขียน)</div><div class="big" id="cd"></div>';
+  app.innerHTML = head(p, zh, th) + bodyHtml + '<div class="phase" id="ph">准备 · เตรียม (จดโน้ตได้)</div><div class="big" id="cd"></div>';
   bars('prep');
   await countdown(EX.timing.prep, document.getElementById('cd'));
   beep(); startRec(p);
@@ -367,7 +416,7 @@ var PARTS = {
     }
   },
   2: async function () {
-    await instr(2, '看图说话', 'อธิบายภาพ', '请看图片，你有三十秒准备，然后说一分半钟。', 'ดูภาพ เตรียม 30 วินาที แล้วพูด 1 นาทีครึ่ง');
+    await instr(2, '看图说话', 'อธิบายภาพ', '请看图片，你有三十秒准备，然后说五十秒。', 'ดูภาพ เตรียม 30 วินาที แล้วพูด 50 วินาที');
     var pic = EX.p2.img ? '<img class="pic" src="' + EX.p2.img + '">' : '<div class="ph">ภาพชุด ' + EX.form + ' (ยังไม่ได้ใส่ภาพ)</div>';
     await prepSpeak(2, '看图说话', 'อธิบายภาพ', '<div class="card">' + pic + '<div class="zh" style="margin-top:10px;font-size:17px">' + EX.p2.q.zh + '</div><div class="th">' + EX.p2.q.th + '</div></div>');
   },
@@ -378,7 +427,7 @@ var PARTS = {
       '<div class="card"><div class="zh"><b>' + EX.p3.card.zh + '</b></div><div class="th">' + EX.p3.card.th + '</div><div class="pts" style="margin-top:10px">' + pts + '</div></div>');
   },
   4: async function () {
-    await instr(4, '回答问题', 'ตอบคำถาม', '请看问题，你有三十秒准备，然后说一分半钟。', 'อ่านคำถาม เตรียม 30 วินาที แล้วพูด 1 นาทีครึ่ง');
+    await instr(4, '回答问题', 'ตอบคำถาม', '请看问题，你有三十秒准备，然后说五十秒。', 'อ่านคำถาม เตรียม 30 วินาที แล้วพูด 50 วินาที');
     await prepSpeak(4, '回答问题', 'ตอบคำถาม', '<div class="card"><div class="zh"><b>' + EX.p4.zh + '</b></div><div class="th">' + EX.p4.th + '</div></div>');
   }
 };
