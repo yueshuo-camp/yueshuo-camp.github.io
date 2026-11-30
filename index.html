@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>越说越顺 · 口语测试</title>
+<style>
+  :root{--bg:#FFF8EC;--card:#fff;--ink:#2B2B2B;--mut:#7A7368;--g:#3FA34D;--r:#E5484D;--b:#2F6FDE;--line:#EADFCB}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Sukhumvit Set","Noto Sans Thai","PingFang SC","Noto Sans SC",sans-serif}
+  body{min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px 120px}
+  h1{font-size:22px;margin:6px 0 2px}
+  .sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+  label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+  input{width:100%;font-size:22px;padding:12px;border:1.5px solid var(--line);border-radius:12px;text-transform:uppercase;letter-spacing:2px}
+  button{width:100%;font-size:18px;font-weight:700;padding:14px;border:0;border-radius:14px;background:var(--g);color:#fff;margin-top:12px}
+  button.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  button:disabled{opacity:.4}
+  .err{color:var(--r);font-size:15px;margin-top:10px;min-height:20px}
+  .zh{font-size:20px;line-height:1.6}
+  .th{font-size:15px;color:var(--mut);line-height:1.5;margin-top:4px}
+  .rules li{margin:6px 0;font-size:15px;line-height:1.45}
+  .ok{color:var(--g);font-weight:700}
+  .bar{display:flex;gap:6px;margin:4px 0 10px}
+  .bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+  .bar i.on{background:var(--g)}.bar i.now{background:var(--b)}
+  .tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:20px;background:#EEF3FF;color:var(--b);font-weight:700}
+  .big{font-size:64px;font-weight:800;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+  .phase{text-align:center;font-size:16px;font-weight:700}
+  .rec{position:fixed;left:0;right:0;bottom:0;padding:16px;text-align:center;font-size:18px;font-weight:800;color:#fff;background:var(--r);display:none}
+  .rec.on{display:block;animation:pulse 1.2s infinite}
+  .prepbar{position:fixed;left:0;right:0;bottom:0;padding:16px;text-align:center;font-size:17px;font-weight:700;color:#fff;background:var(--b);display:none}
+  .prepbar.on{display:block}
+  @keyframes pulse{50%{opacity:.75}}
+  img.pic{width:100%;border-radius:12px;border:1px solid var(--line)}
+  .ph{aspect-ratio:16/9;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+  .pts div{margin:5px 0;font-size:17px}.pts span{color:var(--mut);font-size:14px}
+  .ul div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+  .hide{display:none}
+  .meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}
+  .meter b{display:block;height:100%;width:0;background:var(--g);transition:width .1s}
+  .warn{background:#FFF1F0;border-color:#F5C2C0}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .dc{height:110px;margin:0;font-size:40px;border-radius:16px;background:linear-gradient(135deg,#2F6FDE,#7AA5F5);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  .dc:disabled{opacity:.3}
+  .dc.sel{opacity:1;outline:4px solid #F5B800}
+  .dc.open{background:#fff;color:var(--b);border:2px solid var(--b);font-size:22px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="prepbar" id="prepbar">⏳ เวลาเตรียม · 准备时间</div>
+<div class="rec" id="recbar">🔴 กำลังอัดเสียง พูดได้เลย · 正在录音</div>
+
+<script>
+/* ============ เชื่อมต่อ Google Sheet/Drive (Apps Script API) ============ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzTQHFNw1dFxNdqVrJFXGa5lhMTbTnG8FiQWfFuYTQ8BWasyS-F_9Irf5VoroYsMIRv/exec';
+function makeRunner(ok, fail) {
+  return new Proxy({}, { get: function (_, name) {
+    if (name === 'withSuccessHandler') return function (f) { return makeRunner(f, fail); };
+    if (name === 'withFailureHandler') return function (f) { return makeRunner(ok, f); };
+    return function () {
+      var args = Array.prototype.slice.call(arguments);
+      fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: name, args: args }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d.ok) { if (ok) ok(d.result); } else if (fail) fail(new Error(d.error)); })
+        .catch(function (e) { if (fail) fail(e); });
+    };
+  } });
+}
+var google = { script: { get run() { return makeRunner(null, null); } } };
+</script>
+<script>
+/* ============ สถานะ ============ */
+var EX = null, stream = null, actx = null, mime = '', wakeLock = null;
+var inExam = false, leaves = 0, aborter = null, curRec = null, cutParts = [], ended = false;
+var uploads = {};           // part -> {state:'sending'|'ok'|'fail', payload}
+var app = document.getElementById('app');
+var LEFT = 'LEFT';
+
+/* ============ หน้า 1: เข้าสอบ ============ */
+function screenLogin() {
+  app.innerHTML =
+    '<h1>《越说越顺》汉语口语测试</h1><div class="sub">ทดสอบพูดภาษาจีน · ค่ายยิ่งพูดยิ่งคล่อง</div>' +
+    '<div class="card"><label>รหัสนักเรียน (เช่น M501)</label><input id="code" autocomplete="off" maxlength="6">' +
+    '<label>รหัสเข้าสอบ (ครูจะบอกในห้อง)</label><input id="key" inputmode="numeric" autocomplete="off" maxlength="6">' +
+    '<button id="go">เข้าสอบ</button><div class="err" id="err"></div></div>';
+  document.getElementById('go').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'กำลังโหลด…';
+    google.script.run.withSuccessHandler(function (r) {
+      if (!r.ok) { b.disabled = false; b.textContent = 'เข้าสอบ'; document.getElementById('err').textContent = r.msg; return; }
+      EX = r; screenCheck();
+    }).withFailureHandler(function () {
+      b.disabled = false; b.textContent = 'เข้าสอบ'; document.getElementById('err').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+    }).startExam(document.getElementById('code').value, document.getElementById('key').value);
+  };
+}
+
+/* ============ หน้า 2: ตรวจเครื่อง + กติกา ============ */
+function screenCheck() {
+  var resume = EX.done.length ? '<div class="card warn">กลับเข้าสอบต่อ: ส่วนที่ส่งแล้ว ' + EX.done.join(', ') + ' จะข้ามไป</div>' : '';
+  app.innerHTML =
+    '<h1>เตรียมตัวก่อนสอบ</h1><div class="sub">รหัส ' + EX.code + '</div>' + resume +
+    '<div class="card"><b>1. ทดสอบหูฟัง</b><div class="th">ใส่หูฟัง แล้วกดปุ่ม ต้องได้ยินเสียงตู๊ดและคำว่า 你好</div>' +
+    '<button class="sec" id="tEar">🎧 ทดสอบหูฟัง</button></div>' +
+    '<div class="card"><b>2. ทดสอบไมค์</b><div class="th">กดแล้วพูดว่า 「我准备好了」 เครื่องจะอัด 3 วินาทีแล้วเล่าให้ฟัง</div>' +
+    '<div class="meter"><b id="lv"></b></div><button class="sec" id="tMic">🎙️ ทดสอบไมค์</button><div id="micok"></div></div>' +
+    '<div class="card"><b>3. กติกา</b><ul class="rules">' +
+    '<li>ข้อสอบมี 4 ส่วน ประมาณ 8 นาที เครื่องจับเวลาและอัดเสียงให้เอง ไม่ต้องกดอะไร</li>' +
+    '<li>เปิดโหมด <b>ห้ามรบกวน</b> และเพิ่มเสียงหูฟังให้พอดี</li>' +
+    '<li><b>ห้ามออกจากหน้านี้</b> ถ้าออกระหว่างส่วนไหน ส่วนนั้นจะหยุดทันทีและทำใหม่ไม่ได้ · ออกเกิน ' + EX.maxLeaves + ' ครั้ง การสอบจะปิด</li>' +
+    '<li>ไม่ต้องพูดชื่อตัวเอง · ห้ามดูโน้ตหรือถามเพื่อน</li>' +
+    '<li>ถือมือถือห่างปากประมาณ 1 คืบ</li></ul>' +
+    '<button id="start" disabled>เริ่มสอบ · 开始</button><div class="th" id="hint">ทดสอบไมค์ให้ผ่านก่อน จึงจะเริ่มได้</div></div>';
+  document.getElementById('tEar').onclick = function () {
+    ensureAudio(); beep(); setTimeout(function () { speak('你好'); }, 500);
+  };
+  document.getElementById('tMic').onclick = testMic;
+  document.getElementById('start').onclick = startAll;
+}
+
+function ensureAudio() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  if (window.speechSynthesis) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+}
+
+function testMic() {
+  var btn = this; btn.disabled = true; ensureAudio();
+  getStream().then(function () {
+    meter();
+    btn.textContent = '🔴 กำลังอัด… พูดว่า 我准备好了';
+    var chunks = [], r = new MediaRecorder(stream, recOpts());
+    r.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    r.onstop = function () {
+      var url = URL.createObjectURL(new Blob(chunks, { type: r.mimeType || mime }));
+      var a = new Audio(url); a.play();
+      btn.disabled = false; btn.textContent = '🎙️ ทดสอบอีกครั้ง';
+      document.getElementById('micok').innerHTML = '<div class="ok" style="margin-top:8px">ได้ยินเสียงตัวเองไหม? ถ้าได้ยิน กดเริ่มสอบได้เลย</div>';
+      document.getElementById('start').disabled = false;
+      document.getElementById('hint').textContent = '';
+      logEvent('ทดสอบไมค์ผ่าน', '', mime || r.mimeType);
+    };
+    r.start(); setTimeout(function () { r.stop(); }, 3000);
+  }).catch(function (e) {
+    btn.disabled = false; btn.textContent = '🎙️ ทดสอบไมค์';
+    document.getElementById('micok').innerHTML = '<div class="err">เปิดไมค์ไม่ได้: กดอนุญาตไมโครโฟน หรือเปิดลิงก์ใน Safari/Chrome (ไม่ใช่ในแอป LINE) แล้วลองใหม่</div>';
+    logEvent('เปิดไมค์ไม่ได้', '', String(e && e.name));
+  });
+}
+
+function getStream() {
+  if (stream) return Promise.resolve(stream);
+  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+    .then(function (s) { stream = s; return s; });
+}
+function recOpts() {
+  var c = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
+  for (var i = 0; i < c.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) { mime = c[i]; return { mimeType: c[i], audioBitsPerSecond: 48000 }; }
+  return {};
+}
+function meter() {
+  try {
+    var src = actx.createMediaStreamSource(stream), an = actx.createAnalyser(); an.fftSize = 256; src.connect(an);
+    var d = new Uint8Array(an.frequencyBinCount);
+    (function loop() { an.getByteTimeDomainData(d); var m = 0; for (var i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i] - 128));
+      var el = document.getElementById('lv'); if (el) { el.style.width = Math.min(100, m * 1.6) + '%'; requestAnimationFrame(loop); } })();
+  } catch (e) {}
+}
+
+/* ============ เสียง ============ */
+function beep() {
+  try { var o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = 0.25;
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.35); } catch (e) {}
+}
+function speak(t) {
+  if (!window.speechSynthesis) return;
+  var u = new SpeechSynthesisUtterance(t); u.lang = 'zh-CN'; u.rate = 0.9; speechSynthesis.speak(u);
+}
+function playItem(i) {   // เล่นประโยคส่วนที่ 1 ข้อ i (ไฟล์จริง หรือเสียงอ่านอัตโนมัติ)
+  return new Promise(function (res, rej) {
+    var src = EX.p1.audio[i];
+    if (src) {
+      var a = new Audio(src); a.onended = res; a.onerror = res;
+      aborter = function () { a.pause(); rej(new Error(LEFT)); };
+      a.play().catch(res);
+    } else if (window.speechSynthesis) {
+      var u = new SpeechSynthesisUtterance(EX.p1.tts[i]); u.lang = 'zh-CN'; u.rate = 0.9;
+      var done = false, fin = function () { if (!done) { done = true; res(); } };
+      u.onend = fin; u.onerror = fin; setTimeout(fin, 9000);
+      aborter = function () { speechSynthesis.cancel(); rej(new Error(LEFT)); };
+      speechSynthesis.speak(u);
+    } else res();
+  });
+}
+
+/* ============ ตัวจับเวลา (หยุดได้เมื่อออกจากหน้า) ============ */
+function wait(ms) {
+  return new Promise(function (res, rej) {
+    var t = setTimeout(res, ms);
+    aborter = function () { clearTimeout(t); rej(new Error(LEFT)); };
+  });
+}
+function countdown(sec, el) {
+  var end = Date.now() + sec * 1000;
+  return new Promise(function (res, rej) {
+    var t = setInterval(tick, 200);
+    function tick() { var s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (el) el.textContent = fmt(s); if (s <= 0) { clearInterval(t); res(); } }
+    aborter = function () { clearInterval(t); rej(new Error(LEFT)); };
+    tick();
+  });
+}
+function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return m ? m + ':' + (r < 10 ? '0' : '') + r : String(r); }
+function waitVisible() {
+  return new Promise(function (res) {
+    if (document.visibilityState === 'visible') return res();
+    var h = function () { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', h); res(); } };
+    document.addEventListener('visibilitychange', h);
+  });
+}
+
+/* ============ อัดเสียง ============ */
+function startRec(part) {
+  var chunks = [], r = new MediaRecorder(stream, recOpts());
+  r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+  r.start(1000);
+  curRec = { r: r, chunks: chunks, t0: Date.now(), part: part };
+  bars('rec');
+}
+function stopRec(cut) {
+  return new Promise(function (res) {
+    var c = curRec; curRec = null; bars('');
+    if (!c) return res();
+    var fin = function () {
+      var blob = new Blob(c.chunks, { type: (c.r.mimeType || mime || 'audio/webm') });
+      queueUpload(c.part, blob, (Date.now() - c.t0) / 1000, cut, c.r.mimeType || mime);
+      res();
+    };
+    c.r.onstop = fin;
+    try { c.r.state === 'inactive' ? fin() : c.r.stop(); } catch (e) { fin(); }
+  });
+}
+function bars(which) {
+  document.getElementById('recbar').className = 'rec' + (which === 'rec' ? ' on' : '');
+  document.getElementById('prepbar').className = 'prepbar' + (which === 'prep' ? ' on' : '');
+}
+
+/* ============ ส่งไฟล์ ============ */
+function queueUpload(part, blob, secs, cut, type) {
+  uploads[part] = { state: 'sending', tries: 0 };
+  renderUploads();
+  var fr = new FileReader();
+  fr.onload = function () {
+    uploads[part].payload = { code: EX.code, phase: EX.phase, part: part, mime: type || blob.type,
+      b64: String(fr.result).split(',')[1], secs: secs, cut: !!cut };
+    send(part);
+  };
+  fr.readAsDataURL(blob);
+}
+function send(part) {
+  var u = uploads[part]; u.state = 'sending'; u.tries++; renderUploads();
+  google.script.run.withSuccessHandler(function () { u.state = 'ok'; u.payload = null; renderUploads(); checkFinish(); })
+    .withFailureHandler(function () {
+      if (u.tries < 4) setTimeout(function () { send(part); }, 3000 * u.tries);
+      else { u.state = 'fail'; renderUploads(); }
+    }).saveAudio(u.payload);
+}
+function renderUploads() {
+  var el = document.getElementById('ul'); if (!el) return;
+  var names = { 1: '听后重复', 2: '看图说话', 3: '抽题叙述', 4: '回答问题' }, h = '';
+  [1, 2, 3, 4].forEach(function (p) {
+    if (EX.done.indexOf(p) > -1) { h += '<div><span>ส่วนที่ ' + p + ' ' + names[p] + '</span><span class="ok">✅ ส่งแล้ว</span></div>'; return; }
+    var u = uploads[p];
+    var st = !u ? '— ไม่มีไฟล์' : u.state === 'ok' ? '<span class="ok">✅ ส่งแล้ว</span>' : u.state === 'fail' ? '<span class="err">⚠️ ส่งไม่ผ่าน</span>' : '⏳ กำลังส่ง…';
+    h += '<div><span>ส่วนที่ ' + p + ' ' + names[p] + (cutParts.indexOf(p) > -1 ? ' (ถูกตัด)' : '') + '</span><span>' + st + '</span></div>';
+  });
+  el.innerHTML = h;
+  var rb = document.getElementById('retry');
+  if (rb) rb.className = Object.keys(uploads).some(function (k) { return uploads[k].state === 'fail'; }) ? '' : 'hide';
+}
+
+/* ============ ออกจากหน้าสอบ ============ */
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') {
+    if (!inExam) return;
+    leaves++;
+    logEvent('ออกจากหน้าสอบ', window.curPart || '', 'ครั้งที่ ' + leaves);
+    window.leftAt = Date.now();
+    if (aborter) { var a = aborter; aborter = null; a(); }
+  } else {
+    if (window.leftAt && inExam) { logEvent('กลับมาหน้าสอบ', window.curPart || '', Math.round((Date.now() - window.leftAt) / 1000) + ' วินาที'); window.leftAt = 0; }
+    requestWake();
+  }
+});
+function requestWake() { try { if (navigator.wakeLock && inExam) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {}); } catch (e) {} }
+
+/* ============ ลำดับการสอบ ============ */
+function startAll() {
+  ensureAudio(); inExam = true; requestWake();
+  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+  logEvent('เริ่มสอบ', '', 'ชุด ' + EX.form);
+  run();
+}
+async function run() {
+  for (var p = 1; p <= 4; p++) {
+    if (EX.done.indexOf(p) > -1) continue;
+    if (ended || leaves > EX.maxLeaves) { ended = true; break; }
+    window.curPart = p;
+    try {
+      await PARTS[p]();
+      await stopRec(false);
+    } catch (e) {
+      if (e.message !== LEFT) { logEvent('ข้อผิดพลาด', p, String(e)); }
+      await stopRec(true);
+      cutParts.push(p);
+      if (leaves > EX.maxLeaves) { ended = true; break; }
+      await waitVisible();
+      if (e.message === LEFT) await notice('ส่วนที่ ' + p + ' ถูกปิด เพราะออกจากหน้าสอบ', 'ไปส่วนถัดไปใน 4 วินาที · ออกได้อีก ' + Math.max(0, EX.maxLeaves - leaves) + ' ครั้ง');
+      else await notice('ส่วนที่ ' + p + ' มีปัญหาทางเทคนิค', 'ส่งเท่าที่อัดได้แล้ว ไปส่วนถัดไปใน 4 วินาที · แจ้งครูหลังสอบ');
+    }
+  }
+  window.curPart = 0; inExam = false; bars('');
+  if (wakeLock) try { wakeLock.release(); } catch (e) {}
+  screenEnd();
+}
+function notice(t, s) {
+  app.innerHTML = '<div class="card warn" style="margin-top:40px"><div class="zh">' + t + '</div><div class="th">' + s + '</div></div>';
+  return new Promise(function (r) { setTimeout(r, 4000); });
+}
+
+function head(p, zh, th) {
+  var bar = '<div class="bar">' + [1, 2, 3, 4].map(function (i) { return '<i class="' + (i < p ? 'on' : i === p ? 'now' : '') + '"></i>'; }).join('') + '</div>';
+  return bar + '<span class="tag">第' + '一二三四'[p - 1] + '部分 · ส่วนที่ ' + p + '</span><h1>' + zh + '</h1><div class="sub">' + th + '</div>';
+}
+function instr(p, zh, th, textZh, textTh) {
+  app.innerHTML = head(p, zh, th) + '<div class="card"><div class="zh">' + textZh + '</div><div class="th">' + textTh + '</div></div>' +
+    '<div class="phase">เริ่มใน</div><div class="big" id="cd"></div>';
+  beep();
+  return countdown(EX.timing.instr, document.getElementById('cd'));
+}
+async function prepSpeak(p, zh, th, bodyHtml) {
+  app.innerHTML = head(p, zh, th) + bodyHtml + '<div class="phase" id="ph">准备 · เตรียม (ห้ามเขียน)</div><div class="big" id="cd"></div>';
+  bars('prep');
+  await countdown(EX.timing.prep, document.getElementById('cd'));
+  beep(); startRec(p);
+  document.getElementById('ph').textContent = '请开始 · พูดได้เลย';
+  await countdown(EX.timing.speak, document.getElementById('cd'));
+  beep();
+}
+
+var PARTS = {
+  1: async function () {
+    await instr(1, '听后重复', 'ฟังแล้วพูดตาม',
+      '你会听到三个句子，每个句子只说一遍。听到“嘟”声以后，请马上重复。',
+      'จะได้ยิน 3 ประโยค แต่ละประโยคเปิดครั้งเดียว ได้ยินเสียงตู๊ดแล้วพูดตามทันที');
+    startRec(1);
+    for (var i = 0; i < 3; i++) {
+      app.innerHTML = head(1, '听后重复', 'ฟังแล้วพูดตาม') + '<div class="phase">第' + (i + 1) + '题 · ข้อ ' + (i + 1) + '</div><div class="big">🎧</div><div class="phase" id="ph">ฟัง…</div>';
+      await wait(800);
+      await playItem(i);
+      beep();
+      document.getElementById('ph').textContent = '请重复 · พูดตามเลย';
+      app.insertAdjacentHTML('beforeend', '<div class="big" id="cd"></div>');
+      await countdown(EX.timing.p1Gaps[i], document.getElementById('cd'));
+    }
+  },
+  2: async function () {
+    await instr(2, '看图说话', 'อธิบายภาพ', '请看图片，你有三十秒准备，然后说一分半钟。', 'ดูภาพ เตรียม 30 วินาที แล้วพูด 1 นาทีครึ่ง');
+    var pic = EX.p2.img ? '<img class="pic" src="' + EX.p2.img + '">' : '<div class="ph">ภาพชุด ' + EX.form + ' (ยังไม่ได้ใส่ภาพ)</div>';
+    await prepSpeak(2, '看图说话', 'อธิบายภาพ', '<div class="card">' + pic + '<div class="zh" style="margin-top:10px;font-size:17px">' + EX.p2.q.zh + '</div><div class="th">' + EX.p2.q.th + '</div></div>');
+  },
+  3: async function () {
+    if (!EX.p3.no) EX.p3 = await drawScreen();
+    var pts = EX.p3.points.map(function (x) { return '<div>' + x[0] + ' ' + x[1] + ' <span>' + x[2] + '</span></div>'; }).join('');
+    await prepSpeak(3, '抽题叙述', 'การ์ดของคุณ: ใบที่ ' + EX.p3.no,
+      '<div class="card"><div class="zh"><b>' + EX.p3.card.zh + '</b></div><div class="th">' + EX.p3.card.th + '</div><div class="pts" style="margin-top:10px">' + pts + '</div></div>');
+  },
+  4: async function () {
+    await instr(4, '回答问题', 'ตอบคำถาม', '请看问题，你有三十秒准备，然后说一分半钟。', 'อ่านคำถาม เตรียม 30 วินาที แล้วพูด 1 นาทีครึ่ง');
+    await prepSpeak(4, '回答问题', 'ตอบคำถาม', '<div class="card"><div class="zh"><b>' + EX.p4.zh + '</b></div><div class="th">' + EX.p4.th + '</div></div>');
+  }
+};
+
+/* ============ สุ่มการ์ดส่วนที่ 3 ============ */
+async function drawScreen() {
+  app.innerHTML = head(3, '抽题叙述', 'จับฉลากหัวข้อ') +
+    '<div class="card"><div class="zh">请选一张卡片，只能选一次。然后按卡片上的五个要点讲一件事，可以讲真事，也可以编。</div>' +
+    '<div class="th">แตะการ์ด 1 ใบ เลือกได้ครั้งเดียว แล้วเล่าเรื่องตาม 5 ข้อบนการ์ด เรื่องจริงหรือแต่งก็ได้</div></div>' +
+    '<div class="cards">' + [1, 2, 3, 4].map(function () { return '<button class="dc">?</button>'; }).join('') + '</div>' +
+    '<div class="phase" id="ph">ถ้าไม่เลือก เครื่องจะสุ่มให้ใน</div><div class="big" id="cd"></div>';
+  beep();
+  var btns = document.querySelectorAll('.dc'), picked = null;
+  var pick = function (b) { if (picked) return; picked = b; btns.forEach(function (x) { x.disabled = true; }); b.classList.add('sel'); };
+  btns.forEach(function (b) { b.onclick = function () { pick(b); }; });
+  var end = Date.now() + EX.timing.instr * 1000;
+  while (!picked && Date.now() < end) { document.getElementById('cd').textContent = fmt(Math.ceil((end - Date.now()) / 1000)); await wait(200); }
+  if (!picked) pick(btns[Math.floor(Math.random() * btns.length)]);
+  document.getElementById('ph').textContent = 'กำลังเปิดการ์ด…'; document.getElementById('cd').textContent = '';
+  var c = await callDraw();
+  picked.innerHTML = '<b>ใบที่ ' + c.no + '</b>'; picked.classList.add('open');
+  document.getElementById('ph').textContent = 'ได้การ์ดใบที่ ' + c.no + ' · 抽到了！';
+  await wait(1500);
+  return c;
+}
+function callDraw() {
+  return new Promise(function (res) {
+    var tries = 0;
+    (function go() {
+      tries++;
+      google.script.run.withSuccessHandler(res).withFailureHandler(function () {
+        if (tries < 3) return setTimeout(go, 1500);
+        var n = EX.p3.fallback;
+        logEvent('สุ่มการ์ดไม่สำเร็จ ใช้ตามเลขที่แทน', 3, EX.form + n);
+        res({ no: n, card: EX.p3.cards[n - 1], points: EX.p3.points });
+      }).drawCard(EX.code);
+    })();
+  });
+}
+
+/* ============ จบ ============ */
+function screenEnd() {
+  app.innerHTML = '<h1>' + (ended ? 'การสอบถูกปิด' : '测试结束 · สอบเสร็จแล้ว 🎉') + '</h1>' +
+    '<div class="sub">' + (ended ? 'ออกจากหน้าสอบเกินกำหนด ไฟล์ที่อัดไว้ถูกส่งแล้ว' : 'รอให้ทุกส่วนขึ้น ✅ ก่อนปิดหน้านี้') + '</div>' +
+    '<div class="card ul" id="ul"></div><button id="retry" class="hide" onclick="retryAll()">ส่งไฟล์ที่ไม่ผ่านอีกครั้ง</button>' +
+    '<div class="card th" id="fin">⏳ กำลังส่งไฟล์… อย่าเพิ่งปิดหน้านี้</div>';
+  renderUploads(); checkFinish();
+}
+function retryAll() { Object.keys(uploads).forEach(function (k) { if (uploads[k].state === 'fail') { uploads[k].tries = 0; send(Number(k)); } }); }
+var finished = false;
+function checkFinish() {
+  if (inExam || finished || !document.getElementById('fin')) return;
+  var pending = Object.keys(uploads).some(function (k) { return uploads[k].state !== 'ok'; });
+  if (pending) return;
+  finished = true;
+  google.script.run.finishExam(EX.code, EX.phase, leaves, cutParts);
+  document.getElementById('fin').innerHTML = '<div class="ok">ส่งครบแล้ว ปิดหน้านี้ได้เลย 谢谢！</div>';
+}
+window.addEventListener('beforeunload', function (e) {
+  if (inExam || Object.keys(uploads).some(function (k) { return uploads[k].state !== 'ok'; })) { e.preventDefault(); e.returnValue = ''; }
+});
+
+function logEvent(type, part, detail) {
+  if (!EX) return;
+  try { google.script.run.logEvent(EX.code, EX.phase, type, part || '', detail || ''); } catch (e) {}
+}
+
+screenLogin();
+</script>
+</body>
+</html>
