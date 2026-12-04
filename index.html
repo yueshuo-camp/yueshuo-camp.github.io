@@ -42,7 +42,7 @@
   .meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}
   .meter b{display:block;height:100%;width:0;background:var(--g);transition:width .1s}
   .warn{background:#FFF1F0;border-color:#F5C2C0}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
   .dc{height:110px;margin:0;font-size:40px;border-radius:16px;background:linear-gradient(135deg,#2F6FDE,#7AA5F5);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12)}
   .dc:disabled{opacity:.3}
   .dc.sel{opacity:1;outline:4px solid #F5B800}
@@ -453,7 +453,7 @@ async function drawScreen() {
   app.innerHTML = head(4, '抽题叙述', 'จับฉลากหัวข้อ') +
     '<div class="card"><div class="zh">请选一张卡片，只能选一次。然后按卡片上的五个要点讲一件事，可以讲真事，也可以编。</div>' +
     '<div class="th">แตะการ์ด 1 ใบ เลือกได้ครั้งเดียว แล้วเล่าเรื่องตาม 5 ข้อบนการ์ด เรื่องจริงหรือแต่งก็ได้</div></div>' +
-    '<div class="cards">' + [1, 2, 3, 4].map(function () { return '<button class="dc">?</button>'; }).join('') + '</div>' +
+    '<div class="cards">' + ((EX.p3 && EX.p3.cards) || [1, 2, 3]).map(function () { return '<button class="dc">?</button>'; }).join('') + '</div>' +
     '<div class="phase" id="ph">ถ้าไม่เลือก เครื่องจะสุ่มให้ใน</div><div class="big" id="cd"></div>';
   beep();
   var btns = document.querySelectorAll('.dc'), picked = null;
