@@ -133,7 +133,7 @@ var LEFT = 'LEFT';
 function screenLogin() {
   app.innerHTML =
     '<h1>《越说越顺》汉语口语测试</h1><div class="sub">ทดสอบพูดภาษาจีน · ค่ายยิ่งพูดยิ่งคล่อง</div>' +
-    '<div class="card"><label>รหัสนักเรียน (เช่น M501)</label><input id="code" autocomplete="off" maxlength="6">' +
+    '<div class="card"><label>รหัสนักเรียน (เช่น M501 หรือ YS01)</label><input id="code" autocomplete="off" maxlength="6">' +
     '<label>รหัสเข้าสอบ (ครูจะบอกในห้อง)</label><input id="key" inputmode="numeric" autocomplete="off" maxlength="6">' +
     '<button id="go">เข้าสอบ</button><div class="err" id="err"></div></div>';
   document.getElementById('go').onclick = function () {
