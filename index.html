@@ -161,7 +161,8 @@ function screenCheck() {
     '<li>ปิดการแจ้งเตือน (โหมด <b>ห้ามรบกวน</b>) และเพิ่มเสียงหูฟังให้พอดี</li>' +
     '<li><b>ห้ามออกจากหน้านี้</b> ถ้าออกระหว่างส่วนไหน ส่วนนั้นจะหยุดทันทีและทำใหม่ไม่ได้ · ออกเกิน ' + EX.maxLeaves + ' ครั้ง การสอบจะปิด</li>' +
     '<li>ไม่ต้องพูดชื่อตัวเอง · ห้ามถามเพื่อน · ตอนเตรียมจดโน้ตลงกระดาษได้ (เตรียมกระดาษกับปากกาไว้)</li>' +
-    '<li>ใช้มือถือ แท็บเล็ต หรือคอมก็ได้ · ปากห่างไมค์ประมาณ 1 คืบ · ถ้าใช้คอม ห้ามสลับไปหน้าต่างหรือแท็บอื่น</li></ul>' +
+    '<li>ใช้มือถือ แท็บเล็ต หรือคอมก็ได้ · ปากห่างไมค์ประมาณ 1 คืบ · ถ้าใช้คอม ห้ามสลับไปหน้าต่างหรือแท็บอื่น</li>' +
+    '<li><b>เครื่องที่ใช้สอบต้องไม่มีแอปอื่นใช้ไมค์อยู่</b> (เช่น Lark, LINE call) · iPhone ให้ใส่หูฟัง</li></ul>' +
     '<button id="start" disabled>เริ่มสอบ · 开始</button><div class="th" id="hint">ทดสอบไมค์ให้ผ่านก่อน จึงจะเริ่มได้</div></div>';
   document.getElementById('tEar').onclick = function () {
     ensureAudio(); beep(); setTimeout(function () { speak('你好'); }, 500);
@@ -171,8 +172,9 @@ function screenCheck() {
 }
 
 function ensureAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}   // iPhone: ไม่ให้สวิตช์ปิดเสียงปิดเสียงข้อสอบ
   if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-  if (actx.state === 'suspended') actx.resume();
+  if (actx.state !== 'running') { try { actx.resume(); } catch (e) {} }
   if (window.speechSynthesis) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
 }
 
@@ -241,7 +243,7 @@ function playItem(i, set) {   // เล่นเสียงข้อ i ขอ�
         var sn = actx.createBufferSource(); sn.buffer = buf; sn.connect(actx.destination);
         sn.onended = function () { res(); };
         aborter = function () { stopped = true; try { sn.stop(); } catch (e) {} rej(new Error(LEFT)); };
-        if (actx.state === 'suspended') actx.resume();
+        if (actx.state !== 'running') { try { actx.resume(); } catch (e) {} }
         sn.start(0);
       }).catch(function () {
         if (stopped) return;
@@ -324,7 +326,7 @@ function queueUpload(part, blob, secs, cut, type) {
 }
 function send(part) {
   var u = uploads[part]; u.state = 'sending'; u.tries++; renderUploads();
-  google.script.run.withSuccessHandler(function () { u.state = 'ok'; u.payload = null; renderUploads(); checkFinish(); })
+  google.script.run.withSuccessHandler(function (r) { u.state = (r && r.empty) ? 'empty' : 'ok'; u.payload = null; if (u.state === 'empty') logEvent('ไฟล์ไม่มีเสียง', part, ''); renderUploads(); checkFinish(); })
     .withFailureHandler(function () {
       if (u.tries < 4) setTimeout(function () { send(part); }, 3000 * u.tries);
       else { u.state = 'fail'; renderUploads(); }
@@ -336,7 +338,7 @@ function renderUploads() {
   [1, 2, 3, 4, 5].forEach(function (p) {
     if (EX.done.indexOf(p) > -1) { h += '<div><span>ส่วนที่ ' + p + ' ' + names[p] + '</span><span class="ok">✅ ส่งแล้ว</span></div>'; return; }
     var u = uploads[p];
-    var st = !u ? '— ไม่มีไฟล์' : u.state === 'ok' ? '<span class="ok">✅ ส่งแล้ว</span>' : u.state === 'fail' ? '<span class="err">⚠️ ส่งไม่ผ่าน</span>' : '⏳ กำลังส่ง…';
+    var st = !u ? '— ไม่มีไฟล์' : u.state === 'ok' ? '<span class="ok">✅ ส่งแล้ว</span>' : u.state === 'empty' ? '<span class="err">⚠️ ไม่มีเสียง</span>' : u.state === 'fail' ? '<span class="err">⚠️ ส่งไม่ผ่าน</span>' : '⏳ กำลังส่ง…';
     h += '<div><span>ส่วนที่ ' + p + ' ' + names[p] + (cutParts.indexOf(p) > -1 ? ' (ถูกตัด)' : '') + '</span><span>' + st + '</span></div>';
   });
   el.innerHTML = h;
@@ -523,14 +525,17 @@ function retryAll() { Object.keys(uploads).forEach(function (k) { if (uploads[k]
 var finished = false;
 function checkFinish() {
   if (inExam || finished || !document.getElementById('fin')) return;
-  var pending = Object.keys(uploads).some(function (k) { return uploads[k].state !== 'ok'; });
+  var pending = Object.keys(uploads).some(function (k) { return uploads[k].state !== 'ok' && uploads[k].state !== 'empty'; });
   if (pending) return;
   finished = true;
   google.script.run.finishExam(EX.code, EX.phase, leaves, cutParts);
-  document.getElementById('fin').innerHTML = '<div class="ok">ส่งครบแล้ว ปิดหน้านี้ได้เลย 谢谢！</div>';
+  var empty = Object.keys(uploads).filter(function (k) { return uploads[k].state === 'empty'; });
+  document.getElementById('fin').innerHTML = empty.length
+    ? '<div class="err">⚠️ ส่วนที่ ' + empty.join(', ') + ' ไม่มีเสียง (ไมค์อาจถูกแอปอื่นใช้อยู่) · แจ้งครู แล้วปิดแอปอื่นที่ใช้ไมค์ เช่น Lark จากนั้นเปิดลิงก์ใหม่และเข้าด้วยรหัสเดิม เพื่อทำเฉพาะส่วนนั้นใหม่</div>'
+    : '<div class="ok">ส่งครบแล้ว ปิดหน้านี้ได้เลย 谢谢！</div>';
 }
 window.addEventListener('beforeunload', function (e) {
-  if (inExam || Object.keys(uploads).some(function (k) { return uploads[k].state !== 'ok'; })) { e.preventDefault(); e.returnValue = ''; }
+  if (inExam || Object.keys(uploads).some(function (k) { return uploads[k].state !== 'ok' && uploads[k].state !== 'empty'; })) { e.preventDefault(); e.returnValue = ''; }
 });
 
 function logEvent(type, part, detail) {
