@@ -233,9 +233,22 @@ function playItem(i, set) {   // เล่นเสียงข้อ i ขอ�
   return new Promise(function (res, rej) {
     var src = set.audio[i];
     if (src) {
-      var a = new Audio(src); a.onended = res; a.onerror = res;
-      aborter = function () { a.pause(); rej(new Error(LEFT)); };
-      a.play().catch(res);
+      var stopped = false;
+      aborter = function () { stopped = true; rej(new Error(LEFT)); };
+      ensureAudio();
+      getBuf(src).then(function (buf) {
+        if (stopped) return;
+        var sn = actx.createBufferSource(); sn.buffer = buf; sn.connect(actx.destination);
+        sn.onended = function () { res(); };
+        aborter = function () { stopped = true; try { sn.stop(); } catch (e) {} rej(new Error(LEFT)); };
+        if (actx.state === 'suspended') actx.resume();
+        sn.start(0);
+      }).catch(function () {
+        if (stopped) return;
+        var a = new Audio(src); a.onended = res; a.onerror = res;
+        aborter = function () { a.pause(); rej(new Error(LEFT)); };
+        a.play().catch(res);
+      });
     } else if (window.speechSynthesis) {
       var u = new SpeechSynthesisUtterance(set.tts[i]); u.lang = 'zh-CN'; u.rate = 0.9;
       var done = false, fin = function () { if (!done) { done = true; res(); } };
@@ -347,8 +360,22 @@ document.addEventListener('visibilitychange', function () {
 function requestWake() { try { if (navigator.wakeLock && inExam) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {}); } catch (e) {} }
 
 /* ============ ลำดับการสอบ ============ */
+// เล่นไฟล์เสียงผ่าน AudioContext (ปลดล็อกแล้วตอนกดปุ่ม) — iPhone/Android บล็อก new Audio().play() ที่ไม่ได้มาจากการกดโดยตรง
+var bufCache = {};
+function getBuf(src) {
+  if (!bufCache[src]) {
+    bufCache[src] = fetch(src).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+      return new Promise(function (ok, no) { actx.decodeAudioData(ab, ok, no); });
+    });
+    bufCache[src].catch(function () { delete bufCache[src]; });
+  }
+  return bufCache[src];
+}
+function preloadAudio() {
+  try { [].concat(EX.p1.audio || [], (EX.qa && EX.qa.audio) || []).forEach(function (u) { if (u) getBuf(u); }); } catch (e) {}
+}
 function startAll() {
-  ensureAudio(); inExam = true; requestWake();
+  ensureAudio(); inExam = true; requestWake(); preloadAudio();
   try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
   logEvent('เริ่มสอบ', '', 'ชุด ' + EX.form);
   run();
