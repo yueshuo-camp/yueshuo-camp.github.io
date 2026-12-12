@@ -152,8 +152,8 @@ function screenCheck() {
   var resume = EX.done.length ? '<div class="card warn">กลับเข้าสอบต่อ: ส่วนที่ส่งแล้ว ' + EX.done.join(', ') + ' จะข้ามไป</div>' : '';
   app.innerHTML =
     '<h1>เตรียมตัวก่อนสอบ</h1><div class="sub">รหัส ' + EX.code + '</div>' + resume +
-    '<div class="card"><b>1. ทดสอบหูฟัง</b><div class="th">ใส่หูฟัง แล้วกดปุ่ม ต้องได้ยินเสียงตู๊ดและคำว่า 你好</div>' +
-    '<button class="sec" id="tEar">🎧 ทดสอบหูฟัง</button></div>' +
+    '<div class="card"><b>1. ทดสอบเสียง</b><div class="th">ใส่หูฟัง หรือถ้าไม่มีหูฟัง เปิดเสียงลำโพงให้ดังสุด แล้วกดปุ่ม ต้องได้ยินเสียงตู๊ดและคำว่า 你好 · iPhone ให้ปิดโหมดเงียบ (สวิตช์ข้างเครื่อง)</div>' +
+    '<button class="sec" id="tEar">🔊 ทดสอบเสียง</button></div>' +
     '<div class="card"><b>2. ทดสอบไมค์</b><div class="th">กดแล้วพูดว่า 「我准备好了」 เครื่องจะอัด 3 วินาทีแล้วเล่าให้ฟัง</div>' +
     '<div class="meter"><b id="lv"></b></div><button class="sec" id="tMic">🎙️ ทดสอบไมค์</button><div id="micok"></div></div>' +
     '<div class="card"><b>3. กติกา</b><ul class="rules">' +
@@ -162,7 +162,7 @@ function screenCheck() {
     '<li><b>ห้ามออกจากหน้านี้</b> ถ้าออกระหว่างส่วนไหน ส่วนนั้นจะหยุดทันทีและทำใหม่ไม่ได้ · ออกเกิน ' + EX.maxLeaves + ' ครั้ง การสอบจะปิด</li>' +
     '<li>ไม่ต้องพูดชื่อตัวเอง · ห้ามถามเพื่อน · ตอนเตรียมจดโน้ตลงกระดาษได้ (เตรียมกระดาษกับปากกาไว้)</li>' +
     '<li>ใช้มือถือ แท็บเล็ต หรือคอมก็ได้ · ปากห่างไมค์ประมาณ 1 คืบ · ถ้าใช้คอม ห้ามสลับไปหน้าต่างหรือแท็บอื่น</li>' +
-    '<li><b>เครื่องที่ใช้สอบต้องไม่มีแอปอื่นใช้ไมค์อยู่</b> (เช่น Lark, LINE call) · iPhone ให้ใส่หูฟัง</li></ul>' +
+    '<li><b>เครื่องที่ใช้สอบต้องไม่มีแอปอื่นใช้ไมค์อยู่</b> (เช่น Lark, LINE call) · ไม่มีหูฟังก็สอบได้ เปิดลำโพงให้ดังสุดและอยู่ในที่เงียบ</li></ul>' +
     '<button id="start" disabled>เริ่มสอบ · 开始</button><div class="th" id="hint">ทดสอบไมค์ให้ผ่านก่อน จึงจะเริ่มได้</div></div>';
   document.getElementById('tEar').onclick = function () {
     ensureAudio(); beep(); setTimeout(function () { speak('你好'); }, 500);
@@ -172,7 +172,6 @@ function screenCheck() {
 }
 
 function ensureAudio() {
-  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}   // iPhone: ไม่ให้สวิตช์ปิดเสียงปิดเสียงข้อสอบ
   if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
   if (actx.state !== 'running') { try { actx.resume(); } catch (e) {} }
   if (window.speechSynthesis) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
@@ -186,10 +185,15 @@ function testMic() {
     var chunks = [], r = new MediaRecorder(stream, recOpts());
     r.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
     r.onstop = function () {
-      var url = URL.createObjectURL(new Blob(chunks, { type: r.mimeType || mime }));
-      var a = new Audio(url); a.play();
+      var tb = new Blob(chunks, { type: r.mimeType || mime });
+      var playBack = function () { try { var a = new Audio(URL.createObjectURL(tb)); a.play().catch(function () {}); } catch (e) {} };
+      try {   // เล่นเสียงทดสอบผ่าน AudioContext (iPhone บล็อก new Audio().play() ที่ไม่ได้มาจากการกดโดยตรง)
+        new Response(tb).arrayBuffer().then(function (ab) { return new Promise(function (ok, no) { actx.decodeAudioData(ab, ok, no); }); })
+          .then(function (buf) { var sn = actx.createBufferSource(); sn.buffer = buf; sn.connect(actx.destination); if (actx.state !== 'running') { try { actx.resume(); } catch (e) {} } sn.start(0); })
+          .catch(playBack);
+      } catch (e) { playBack(); }
       btn.disabled = false; btn.textContent = '🎙️ ทดสอบอีกครั้ง';
-      document.getElementById('micok').innerHTML = '<div class="ok" style="margin-top:8px">ได้ยินเสียงตัวเองไหม? ถ้าได้ยิน กดเริ่มสอบได้เลย</div>';
+      document.getElementById('micok').innerHTML = '<div class="ok" style="margin-top:8px">ได้ยินเสียงตัวเองไหม? ถ้าได้ยิน กดเริ่มสอบได้เลย · ถ้าไม่มีหูฟัง ให้กด 🔊 ทดสอบเสียง อีกครั้ง ต้องยังได้ยินชัด</div>';
       document.getElementById('start').disabled = false;
       document.getElementById('hint').textContent = '';
       logEvent('ทดสอบไมค์ผ่าน', '', mime || r.mimeType);
