@@ -291,16 +291,36 @@ function waitVisible() {
 }
 
 /* ============ อัดเสียง ============ */
+// ไมค์หลุด/ถูกแอปอื่นแย่ง → ขอไมค์ใหม่ระหว่างช่วงคำสั่ง/เวลาเตรียม
+function streamOk() {
+  try { var t = stream && stream.getAudioTracks()[0]; return !!t && t.readyState === 'live' && t.enabled && !t.muted; } catch (e) { return false; }
+}
+function freshStream() {
+  if (streamOk()) return Promise.resolve(stream);
+  try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+  stream = null; logEvent('ไมค์หลุด ขอใหม่', '', '');
+  return getStream();
+}
+function micWarn(on) {
+  var w = document.getElementById('micwarn');
+  if (!w) { w = document.createElement('div'); w.id = 'micwarn'; w.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;background:#E5484D;color:#fff;padding:10px 14px;font-size:15px;text-align:center;display:none'; w.textContent = '⚠️ ไมค์ไม่ได้รับเสียง · ปิดแอปอื่นที่ใช้ไมค์ (เช่น Lark) แล้วแจ้งครู'; document.body.appendChild(w); }
+  w.style.display = on ? 'block' : 'none';
+}
 function startRec(part) {
   var chunks = [], r = new MediaRecorder(stream, recOpts());
   r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
   r.start(1000);
-  curRec = { r: r, chunks: chunks, t0: Date.now(), part: part };
-  bars('rec');
+  var rec = curRec = { r: r, chunks: chunks, t0: Date.now(), part: part };
+  bars('rec'); micWarn(false);
+  setTimeout(function () {
+    if (curRec !== rec) return;
+    var n = 0; chunks.forEach(function (c) { n += c.size; });
+    if (n < 2000) { micWarn(true); logEvent('ไมค์ไม่รับเสียง', part, n + ' bytes'); }
+  }, 4500);
 }
 function stopRec(cut) {
   return new Promise(function (res) {
-    var c = curRec; curRec = null; bars('');
+    var c = curRec; curRec = null; bars(''); micWarn(false);
     if (!c) return res();
     var fin = function () {
       var blob = new Blob(c.chunks, { type: (c.r.mimeType || mime || 'audio/webm') });
@@ -418,12 +438,14 @@ function head(p, zh, th) {
   return bar + '<span class="tag">第' + '一二三四五'[p - 1] + '部分 · ส่วนที่ ' + p + '</span><h1>' + zh + '</h1><div class="sub">' + th + '</div>';
 }
 function instr(p, zh, th, textZh, textTh) {
+  freshStream().catch(function () {});
   app.innerHTML = head(p, zh, th) + '<div class="card"><div class="zh">' + textZh + '</div><div class="th">' + textTh + '</div></div>' +
     '<div class="phase">เริ่มใน</div><div class="big" id="cd"></div>';
   beep();
   return countdown(EX.timing.instr, document.getElementById('cd'));
 }
 async function prepSpeak(p, zh, th, bodyHtml) {
+  freshStream().catch(function () {});
   app.innerHTML = head(p, zh, th) + bodyHtml + '<div class="phase" id="ph">准备 · เตรียม (จดโน้ตได้)</div><div class="big" id="cd"></div>';
   bars('prep');
   await countdown(EX.timing.prep, document.getElementById('cd'));
