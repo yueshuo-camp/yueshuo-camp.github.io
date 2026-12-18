@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 แบบประเมินตัวเองหลังเรียน 课后自评表</title>
+<style>
+  :root { --g1:#EEF7EA; --g2:#B9DDB0; --g3:#81C784; --g4:#4E8A47; --ink:#2F4F2B; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--g1); color:var(--ink);
+         font-family: "Sarabun","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;
+         display:flex; align-items:center; justify-content:center; padding:20px; }
+  .banner { display:block; width:100%; border-radius:14px; margin-bottom:16px; }
+  .card { width:100%; max-width:420px; background:#fff; border:1.5px solid var(--g2);
+          border-radius:20px; padding:28px 22px; text-align:center; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .zh { color:var(--g4); font-size:15px; margin-bottom:18px; }
+  label { display:block; text-align:left; font-weight:700; margin-bottom:6px; }
+  input { width:100%; font-size:22px; padding:12px 14px; border:2px solid var(--g2);
+          border-radius:12px; text-transform:uppercase; letter-spacing:2px; text-align:center; }
+  input:focus { outline:none; border-color:var(--g3); }
+  .hint { font-size:13px; color:#6B8F66; margin:8px 0 18px; text-align:left; }
+  button { width:100%; font-size:18px; font-weight:700; padding:13px; border:0;
+           border-radius:999px; background:var(--g3); color:#fff; cursor:pointer; }
+  button:active { background:var(--g4); }
+  .err { color:#c62828; font-size:14px; min-height:20px; margin-top:12px; }
+  .tip { font-size:13px; color:#6B8F66; margin-top:16px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="banner" src="banner.jpg" alt="แบบประเมินตัวเองหลังเรียน 课后自评表" onerror="this.style.display='none'">
+  <h1>📝 แบบประเมินตัวเองหลังเรียน</h1>
+  <div class="zh">课后自评表 · 想一想，说一说，下次更好！</div>
+  <form id="f" autocomplete="off">
+    <label for="id">🪪 รหัสของฉัน ｜ 我的编号</label>
+    <input id="id" maxlength="6" placeholder="เช่น M501" inputmode="text" required>
+    <div class="hint">พิมพ์รหัสบนบัตรประจำตัวผู้เรียน (ตัวอักษรภาษาอังกฤษ)</div>
+    <button type="submit">เริ่มทำแบบประเมิน →</button>
+    <div class="err" id="err"></div>
+  </form>
+  <div class="tip">💡 ทางลัด: กดปุ่ม 📝 ในสมุดพกผู้กล้า<br>รหัสกับเป้าหมายจะขึ้นให้เอง</div>
+</div>
+<script>
+  var FORMS = {
+    M:  { url: 'https://docs.google.com/forms/d/e/1FAIpQLSfzx1y1lJ8iWf9CMLiHmvwIWyemD_di1XD-EpJveCW_Sl0sEw/viewform', entry: '1621179476' },
+    YS: { url: 'https://docs.google.com/forms/d/e/1FAIpQLScHeXnmTgCXD_-C4L2UCdPdhZVP_vj58U0Zrt0ABhrBC-Z6CA/viewform', entry: '580600608' }
+  };
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = document.getElementById('id').value.replace(/\s+/g, '').toUpperCase();
+    var err = document.getElementById('err');
+    var g = /^M\d{3}$/.test(id) ? FORMS.M : /^YS\d{2}$/.test(id) ? FORMS.YS : null;
+    if (!g) { err.textContent = 'รูปแบบรหัสไม่ถูกต้อง ลองดูรหัสบนบัตรอีกครั้ง เช่น M501 หรือ YS01'; return; }
+    err.textContent = '';
+    location.href = g.url + '?usp=pp_url&entry.' + g.entry + '=' + encodeURIComponent(id);
+  });
+</script>
+</body>
+</html>
